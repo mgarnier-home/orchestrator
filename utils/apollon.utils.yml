@@ -29,7 +29,7 @@ services:
       traefik-conf.name: aurelie
 
   potixx:
-    image: docker.io/mgarnier11/potixx:0.3.0
+    image: docker.io/mgarnier11/potixx:0.3.0@sha256:7ec580a60494a10c6fcd0ed18d58f4be7998197efaa5ea113a701ba5424b51ec
     container_name: potixx
     restart: unless-stopped
     environment:
