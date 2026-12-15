@@ -1,22 +1,6 @@
 name: utils
 
 services:
-  visite:
-    image: docker.io/mgarnier11/visite:1.0.0@sha256:e48bf70632936ada61353be2d433a6be32137faf9b6f3b834d5d849da78169f2
-    container_name: visite
-    restart: unless-stopped
-    volumes:
-      - type: volume
-        source: docker-data
-        volume:
-          subpath: utils/visite
-        target: /data
-    ports:
-      - ${APOLLON_VISITE_PORT}:3001
-    labels:
-      homepage.service: Visite
-      traefik-conf.port: ${APOLLON_VISITE_PORT}
-
   valentine:
     image: docker.io/mgarnier11/valentine:latest@sha256:edca091554ab6f67319317de6df1c44f84b47b1e75187caf9b26f1bdcecff11b
     container_name: valentine

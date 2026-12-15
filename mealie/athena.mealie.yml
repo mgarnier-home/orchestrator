@@ -41,7 +41,7 @@ services:
       OIDC_SIGNUP_ENABLED: "true"
       OIDC_CONFIGURATION_URL: "https://authelia.${PUBLIC_DOMAIN_NAME}/.well-known/openid-configuration"
       OIDC_CLIENT_ID: "mealie"
-      OIDC_CLIENT_SECRET: "893d5922e782e6f5aed26244d15ecc91"
+      OIDC_CLIENT_SECRET: ${MEALIE_OIDC_CLIENT_SECRET}
       OIDC_AUTO_REDIRECT: "false"
       OIDC_ADMIN_GROUP: "mealie-admins"
       OIDC_USER_GROUP: "mealie-users"
@@ -49,7 +49,7 @@ services:
       SMTP_HOST: smtp.gmail.com
       SMTP_PORT: 587
       SMTP_USER: mgarnier11@gmail.com
-      SMTP_PASSWORD: "wxpb dsdb pqom xfts"
+      SMTP_PASSWORD: ${MEALIE_SMTP_TOKEN}
       SMTP_FROM_EMAIL: mgarnier11@gmail.com
 
 volumes:

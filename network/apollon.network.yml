@@ -149,11 +149,8 @@ services:
       - ${APOLLON_AUTHELIA_PORT}:9091/tcp
     labels:
       homepage.service: Authelia
-      traefik-conf.http.routers.authelia-ext.rule: Host(`authelia.${PUBLIC_DOMAIN_NAME}`)
-      traefik-conf.http.routers.authelia-ext.service: apollon_authelia
-      traefik-conf.http.routers.authelia-ext.entrypoints: https
-      traefik-conf.http.routers.authelia-ext.tls.certResolver: tls-resolver
-      traefik-conf.http.services.apollon-ext.middlewares: ip-wl@file,geoblock@file
+      # Sans authelia@file : le portail ne se protège pas lui-même.
+      traefik-conf.middlewares: ip-wl@file,geoblock@file
       traefik-conf.port: ${APOLLON_AUTHELIA_PORT}
     environment:
       TZ: Europe/Paris
@@ -166,7 +163,7 @@ services:
   traefik-conf:
     container_name: traefik-conf
     restart: unless-stopped
-    image: docker.io/mgarnier11/traefik-conf:2.5.0@sha256:86008310e60321df4b8d2442f51341ab75106abb17d4d68ab955346f9109f819
+    image: docker.io/mgarnier11/traefik-conf:3.0.0@sha256:6349f9d5b65f65902e0e72dde26a8665bcf11b458f7cfb200c4395f45c3baf0e
     volumes:
       - type: volume
         source: docker-data
@@ -176,12 +173,12 @@ services:
     environment:
       DATA_FILE_PATH: /traefik-data/config.yml
       SERVER_PORT: 3000
-      SSH_USER: ${SSH_USER}
-      SSH_PRIVATE_KEY: ${SSH_PRIVATE_KEY}
+      DOCKER_HOSTS: apollon=http://${APOLLON_IP}:${APOLLON_DOCKER_SOCKET_PROXY_PORT},atlas=http://${ATLAS_IP}:${ATLAS_DOCKER_SOCKET_PROXY_PORT},zephyr=http://${ZEPHYR_IP}:${ZEPHYR_DOCKER_SOCKET_PROXY_PORT},athena=http://${ATHENA_IP}:${ATHENA_DOCKER_SOCKET_PROXY_PORT}
     ports:
       - ${APOLLON_TRAEFIK_CONFIG_PORT}:3000/tcp
     labels:
       homepage.service: Traefik Conf
+      homepage.stats: traefik-conf
       traefik-conf.port: ${APOLLON_TRAEFIK_CONFIG_PORT}
     networks:
       traefik-net:

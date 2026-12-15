@@ -26,6 +26,19 @@ services:
       NTFY_SERVER: ${NTFY_SERVER}
       NTFY_TOPIC: ${NTFY_TOPIC}
       SSH_PRIVATE_KEY: ${SSH_PRIVATE_KEY}
+
+  autosaver-cron:
+    container_name: autosaver-cron
+    restart: unless-stopped
+    image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+    environment:
+      # Heure de Paris : busybox n'a pas de base tz, d'où le format POSIX.
+      TZ: CET-1CEST,M3.5.0,M10.5.0/3
+    # autosaver n'a pas de planificateur : ce crond appelle /run chaque nuit.
+    command: >
+      sh -c 'mkdir -p /var/spool/cron/crontabs
+      && echo "0 2 * * * wget -qO- http://go-autosaver:8080/run" > /var/spool/cron/crontabs/root
+      && exec crond -f'
 volumes:
   docker-data:
     external: true
