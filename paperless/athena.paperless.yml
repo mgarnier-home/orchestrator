@@ -96,7 +96,7 @@ services:
       PAPERLESS_TIME_ZONE: ${TIMEZONE}
       PAPERLESS_DBENGINE: mariadb
       PAPERLESS_OCR_LANGUAGE: fra
-      PAPERLESS_OCR_ROTATE_PAGES: false
+      PAPERLESS_OCR_ROTATE_PAGES: true
       PAPERLESS_TASK_WORKERS: 2
       PAPERLESS_THREADS_PER_WORKER: 2
       PAPERLESS_DBHOST: db
@@ -128,6 +128,36 @@ services:
       PAPERLESS_AI_LLM_REQUEST_TIMEOUT: 300
       PAPERLESS_AI_LLM_EMBEDDING_BACKEND: ollama
       PAPERLESS_AI_LLM_EMBEDDING_MODEL: bge-m3
+      # consume est sur NFS : inotify n'y voit pas toujours les fichiers créés
+      PAPERLESS_CONSUMER_POLLING_INTERVAL: 10
+
+  # La G6000 n'envoie ni vers SMB ni par e-mail : scanservjs la pilote en eSCL et
+  # écrit les scans dans consume
+  scanner:
+    image: docker.io/sbs20/scanservjs:3.3.0@sha256:7a0c0dfd546f483c2fe8c5ccdcd8fc96301a41fb0d4309747fc8268108defb6a
+    container_name: scanservjs
+    restart: unless-stopped
+    ports:
+      - ${ATHENA_SCANSERVJS_PORT}:8080
+    labels:
+      homepage.service: Scanner
+      traefik-conf.port: ${ATHENA_SCANSERVJS_PORT}
+    configs:
+      - source: airscan
+        target: /etc/sane.d/airscan.conf
+      - source: scanservjs
+        target: /etc/scanservjs/config.local.js
+    volumes:
+      - type: volume
+        source: docker-data
+        volume:
+          subpath: paperless/consume
+        target: /var/lib/scanservjs/output
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   gotenberg:
     image: docker.io/gotenberg/gotenberg:8.40@sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996
@@ -171,6 +201,34 @@ services:
 
 networks:
   paperless-net:
+
+configs:
+  # Sans avahi dans le conteneur, la découverte mDNS fait échouer sane-airscan
+  airscan:
+    content: |
+      [devices]
+      "Canon G6000" = "http://${PRINTER_IP}/eSCL"
+      [options]
+      discovery = disable
+  # Filtre réglé sur des scans de la G6000 : redresse, blanchit le fond (efface le
+  # verso qui transparaît) et repeint 5 mm de bord en blanc (bords de feuille).
+  # À décocher pour une photo ou un document pâle (crayon, surligneur).
+  scanservjs:
+    content: |
+      module.exports = {
+        afterConfig(config) {
+          config.filters.push({
+            description: 'Nettoyer le document',
+            params: '-background white -deskew 40% -level 10%,80% -shave 60x60 -bordercolor white -border 60'
+          });
+        },
+        afterDevices(devices) {
+          devices.forEach(device => {
+            device.settings.filters.default = ['Nettoyer le document'];
+            device.settings.pipeline.default = 'PDF (JPG | @:pipeline.high-quality)';
+          });
+        }
+      };
 
 volumes:
   docker-data:

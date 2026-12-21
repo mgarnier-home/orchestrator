@@ -10,9 +10,9 @@ services:
     labels:
       homepage.service: WithoutBG
       traefik-conf.port: ${ATHENA_WITHOUTBG_PORT}
-      sablier.enable: true
-      sablier.group: bg
-      sablier.group.strategy: dynamic
+      # sablier.enable: true
+      # sablier.group: bg
+      # sablier.group.strategy: dynamic
 
   samba:
     container_name: samba

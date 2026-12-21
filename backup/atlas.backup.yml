@@ -4,7 +4,7 @@ services:
   go-autosaver:
     container_name: go-autosaver
     restart: unless-stopped
-    image: docker.io/mgarnier11/autosaver:1.2.0@sha256:885c52e15c531ec0514d23858fc9149bbf1350659ed5f5bf917400e34400f920
+    image: docker.io/mgarnier11/autosaver:1.3.0@sha256:272a855b8ec2206a9e54ca67b6c9a20bf03cf1894023e5c054149974b148880d
     volumes:
       - docker-data:/backups
       - type: volume
@@ -26,6 +26,7 @@ services:
       NTFY_SERVER: ${NTFY_SERVER}
       NTFY_TOPIC: ${NTFY_TOPIC}
       SSH_PRIVATE_KEY: ${SSH_PRIVATE_KEY}
+      PGP_PUBLIC_KEY: ${PGP_PUBLIC_KEY}
 
   autosaver-cron:
     container_name: autosaver-cron
