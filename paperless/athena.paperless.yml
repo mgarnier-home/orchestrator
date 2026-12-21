@@ -2,7 +2,7 @@ name: paperless
 
 services:
   broker:
-    image: docker.io/library/redis:8@sha256:62c8d5d2537830999698e495f87c9c7222bcd12ff36badb7daeb7e4f0bfa09e8
+    image: docker.io/library/redis:8@sha256:f0f308ce3b9a22a57e11df9e8d7fdfc48daf4351c3ca3d2c017a2fb0e9df071a
     container_name: paperless-broker
     labels:
       homepage.service: Paperless
@@ -53,7 +53,7 @@ services:
       start_period: 10s
 
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
     container_name: paperless-web
     restart: unless-stopped
     networks:
