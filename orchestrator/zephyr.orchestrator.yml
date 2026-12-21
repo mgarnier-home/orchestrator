@@ -4,7 +4,7 @@ services:
   orchestrator:
     container_name: orchestrator
     restart: unless-stopped
-    image: docker.io/mgarnier11/orchestrator:5.1.1@sha256:e1820004c9317e888b92e5e91b3aad978257fc5a2a333c8851e92ee73ca583d7
+    image: docker.io/mgarnier11/orchestrator:5.2.0@sha256:bdb13c9d578f63bb945b2665f3b89aba9f2bd0049c9b6a3d1732129b48f34a80
     ports:
       - ${ZEPHYR_ORCHESTRATOR_PORT}:3000
     environment:

@@ -4,7 +4,7 @@ services:
   go-autosaver:
     container_name: go-autosaver
     restart: unless-stopped
-    image: docker.io/mgarnier11/autosaver:1.3.0@sha256:272a855b8ec2206a9e54ca67b6c9a20bf03cf1894023e5c054149974b148880d
+    image: docker.io/mgarnier11/autosaver:2.0.0@sha256:0b380c9710b94b37da0862f097e567ca289b3673faf633dbfb60013b4214e702
     volumes:
       - docker-data-local:/backups
       - type: volume
@@ -27,6 +27,8 @@ services:
       NTFY_TOPIC: ${NTFY_TOPIC}
       SSH_PRIVATE_KEY: ${SSH_PRIVATE_KEY}
       PGP_PUBLIC_KEY: ${PGP_PUBLIC_KEY}
+      # Joint directement par Tailscale, pas par Traefik : arrêter Authelia ne doit pas couper l'API.
+      ORCHESTRATOR_URL: http://${ZEPHYR_IP}:${ZEPHYR_ORCHESTRATOR_PORT}
 
   autosaver-cron:
     container_name: autosaver-cron
