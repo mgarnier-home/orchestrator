@@ -50,7 +50,7 @@ services:
       retries: 3
 
   dozzle-agent:
-    image: docker.io/amir20/dozzle:v11.6.4@sha256:0e06cdeceaeae483ef5cbd373f1350a129fc4e69d32b6e4c3248017694ca7d52
+    image: docker.io/amir20/dozzle:v11.6.6@sha256:c3760318c983f5766db1999e100b26bbc7772e9625afeb9ea2ee1b85b45b89a9
     container_name: dozzle-agent
     restart: unless-stopped
     command: agent
@@ -125,7 +125,7 @@ services:
       retries: 3
 
   openobserve:
-    image: docker.io/openobserve/openobserve:v1.2.0@sha256:896361d533cac56ef346d940b1ddd6664e04d5f9606bd80b4a2e28069a33020e
+    image: docker.io/openobserve/openobserve:v1.3.0@sha256:8a7a4e2ea1b7e5ca8b38291e16921ac6c141c2f7370ce45b00e0eb8225c048b9
     container_name: openobserve
     restart: unless-stopped
     environment:
