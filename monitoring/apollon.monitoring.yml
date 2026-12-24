@@ -51,7 +51,7 @@ services:
       INFLUX_BUCKET: ${INFLUXDB_BUCKET}
 
   dozzle-agent:
-    image: docker.io/amir20/dozzle:v11.6.4@sha256:0e06cdeceaeae483ef5cbd373f1350a129fc4e69d32b6e4c3248017694ca7d52
+    image: docker.io/amir20/dozzle:v11.6.6@sha256:c3760318c983f5766db1999e100b26bbc7772e9625afeb9ea2ee1b85b45b89a9
     container_name: dozzle-agent
     restart: unless-stopped
     command: agent
@@ -100,7 +100,7 @@ services:
   # Page d'accueil du homelab (repo mgarnier-home/homepage). Image distroless, sans shell ni curl :
   # pas de healthcheck possible.
   dashboard:
-    image: docker.io/mgarnier11/homepage:1.11.0@sha256:8f799cce6268d7317497653dd5556b9307508814512092b725b57f818e1c747c
+    image: docker.io/mgarnier11/homepage:1.12.0@sha256:df6a95737bdcf38c6638c7d9e7584442f2e30fbc4279c77e6e38c0eddef0d2d6
     container_name: dashboard
     restart: unless-stopped
     ports:
