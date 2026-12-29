@@ -2,7 +2,7 @@ name: autoscaler
 
 services:
   autoscaler:
-    image: docker.io/mgarnier11/autoscaler:1.1.1@sha256:1c799db38b31e83cbc4ca259e9893d3a8f09c54cae4114dd477d5066ef164ad9
+    image: docker.io/mgarnier11/autoscaler:1.1.2@sha256:79fe97a267d482fc164cc7329ce658ccab2b67b997ed02bfe41961b204dc280e
     restart: unless-stopped
     container_name: autoscaler
     ports:
