@@ -5,8 +5,10 @@ fichier décrit cette stack sur un hôte.
 
 ## Déploiement
 
-- Un push sur `main` lance `.github/workflows/deploy.yaml`, qui redémarre chaque stack dont un
-  fichier a changé. **Pousser, c'est déployer.**
+- Une PR fusionnée sur GitHub lance `.github/workflows/deploy.yaml`, qui redémarre chaque stack dont
+  un fichier a changé. **Fusionner, c'est déployer.** Un commit poussé à la main sur `main` ne déploie
+  rien (son committer n'est pas `web-flow`) : lancer ensuite
+  `gh workflow run deploy.yaml -f stacks_names=<stack>`.
 - Renovate ouvre une PR par stack. Le ruleset exige une approbation, après quoi l'auto-merge de
   GitHub la fusionne, donc la déploie. Les mises à jour majeures ne sont proposées que dans le
   Dependency Dashboard (issue #88) : une PR `renovate/stack-major-<stack>` n'est ouverte qu'après

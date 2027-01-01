@@ -21,6 +21,8 @@ permissions:
 
 jobs:
   redeploy_stack:
+    # Un push manuel ne déploie pas : seules les fusions faites par GitHub ont web-flow pour committer.
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.committer.username == 'web-flow'
     runs-on: linux/arm64
     steps:
       - name: Checkout repository
