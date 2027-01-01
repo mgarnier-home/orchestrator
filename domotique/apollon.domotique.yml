@@ -19,6 +19,7 @@ services:
         target: /etc/ntfy
     labels:
       homepage.service: Ntfy
+      homepage.icon: ntfy
       traefik-conf.port: ${APOLLON_NTFY_PORT}
       traefik-conf.http.routers.apollon_ntfy.rule: Host(`ntfy.${PUBLIC_DOMAIN_NAME}`)
       traefik-conf.http.routers.apollon_ntfy.middlewares: ip-wl@file,geoblock@file,authelia-basic@file

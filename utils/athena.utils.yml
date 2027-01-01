@@ -9,6 +9,7 @@ services:
       - ${ATHENA_WITHOUTBG_PORT}:80
     labels:
       homepage.service: WithoutBG
+      homepage.icon: withoutbg
       traefik-conf.port: ${ATHENA_WITHOUTBG_PORT}
       # sablier.enable: true
       # sablier.group: bg
@@ -18,6 +19,7 @@ services:
     container_name: samba
     labels:
       homepage.service: Samba
+      homepage.icon: samba-server
     restart: unless-stopped
     image: docker.io/dperson/samba@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869
     environment:

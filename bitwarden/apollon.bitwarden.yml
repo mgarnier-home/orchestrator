@@ -15,6 +15,7 @@ services:
         target: /data
     labels:
       homepage.service: Bitwarden
+      homepage.icon: bitwarden
       traefik-conf.port: ${APOLLON_BITWARDEN_PORT}
       traefik-conf.middlewares: geoblock@file
       # traefik-conf.http.routers.apollon_bitwarden_cert.rule: Host(`bitwarden.${PUBLIC_DOMAIN_NAME}`)

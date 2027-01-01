@@ -88,6 +88,7 @@ services:
         target: /etc/grafana
     labels:
       homepage.service: Grafana
+      homepage.icon: grafana
       traefik-conf.port: ${ATLAS_GRAFANA_PORT}
       traefik-conf.middlewares: ip-wl@file,geoblock@file,authelia@file,grafana-headers@file
     healthcheck:
@@ -116,6 +117,7 @@ services:
       DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
     labels:
       homepage.service: InfluxDB
+      homepage.icon: influxdb
       homepage.stats: influxdb
       traefik-conf.port: ${ATLAS_INFLUXDB_PORT}
     healthcheck:
@@ -143,6 +145,7 @@ services:
         target: /data
     labels:
       homepage.service: OpenObserve
+      homepage.icon: openobserve
       homepage.stats: openobserve
       traefik-conf.port: ${ATLAS_OPENOBSERVE_PORT}
 

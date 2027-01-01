@@ -100,7 +100,7 @@ services:
   # Page d'accueil du homelab (repo mgarnier-home/homepage). Image distroless, sans shell ni curl :
   # pas de healthcheck possible.
   dashboard:
-    image: docker.io/mgarnier11/homepage:1.12.0@sha256:df6a95737bdcf38c6638c7d9e7584442f2e30fbc4279c77e6e38c0eddef0d2d6
+    image: docker.io/mgarnier11/homepage:1.13.0@sha256:3d687d9bfc587b83c8af3e5575c516cce572f1fc42ee81c3d12a625438845ce7
     container_name: dashboard
     restart: unless-stopped
     ports:
@@ -129,6 +129,7 @@ services:
     labels:
       traefik-conf.port: ${APOLLON_DASHBOARD_PORT}
       homepage.service: Dashboard
+      homepage.icon: /favicon.svg
 
 volumes:
   docker-data:

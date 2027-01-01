@@ -9,6 +9,7 @@ services:
       - ${ATLAS_DBEAVER_PORT}:8978
     labels:
       homepage.service: DBeaver
+      homepage.icon: cloudbeaver
       traefik-conf.port: ${ATLAS_DBEAVER_PORT}
     volumes:
       - type: volume

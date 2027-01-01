@@ -58,6 +58,7 @@ services:
         target: /app/uploads
     labels:
       homepage.service: Epsilon
+      homepage.icon: /favicon.svg
       traefik-conf.port: ${APOLLON_EPSILON_PORT}
       traefik-conf.http.routers.apollon_epsilon_public.rule: Host(`epsilon44.fr`) || Host(`www.epsilon44.fr`)
       traefik-conf.http.routers.apollon_epsilon_public.service: apollon_epsilon
@@ -72,6 +73,7 @@ services:
       - ${APOLLON_SHARE_PORT}:3000
     labels:
       homepage.service: Share
+      homepage.icon: pingvin-share
       traefik-conf.port: ${APOLLON_SHARE_PORT}
     environment:
       - TRUST_PROXY=true # Set to true if a reverse proxy is in front of the container
@@ -90,6 +92,7 @@ services:
       - ${APOLLON_BENTO_PDF_PORT}:8080
     labels:
       homepage.service: BentoPDF
+      homepage.icon: bentopdf
       traefik-conf.port: ${APOLLON_BENTO_PDF_PORT}
     healthcheck:
       test: wget -q --spider --timeout=5 --tries=1 http://localhost:8080 || exit 1
@@ -105,6 +108,7 @@ services:
       - ${APOLLON_MEMOS_PORT}:5230
     labels:
       homepage.service: Memos
+      homepage.icon: /favicon.svg
       homepage.stats: memos
       traefik-conf.port: ${APOLLON_MEMOS_PORT}
     volumes:

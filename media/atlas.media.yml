@@ -60,6 +60,7 @@ services:
         read_only: true
     labels:
       homepage.service: Music
+      homepage.icon: navidrome
       homepage.stats: navidrome
       traefik-conf.port: ${ATLAS_MUSIC_PORT}
       traefik-conf.name: music

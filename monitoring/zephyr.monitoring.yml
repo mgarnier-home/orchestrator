@@ -83,6 +83,7 @@ services:
       - ${ZEPHYR_DOZZLE_PORT}:8080
     labels:
       homepage.service: Dozzle
+      homepage.icon: dozzle
       traefik-conf.port: ${ZEPHYR_DOZZLE_PORT}
     healthcheck:
       test: ["CMD", "/dozzle", "healthcheck"]

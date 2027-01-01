@@ -83,6 +83,7 @@ services:
       - ${ATLAS_S3_PORT}:8333
     labels:
       homepage.service: SeaweedFS
+      homepage.icon: seaweedfs
       traefik-conf.port: ${ATLAS_S3_PORT}
       traefik-conf.name: s3
     volumes:

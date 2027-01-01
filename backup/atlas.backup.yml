@@ -86,6 +86,7 @@ services:
       - ${ATLAS_BACKREST_PORT}:9898
     labels:
       homepage.service: Backrest
+      homepage.icon: backrest
       traefik-conf.port: ${ATLAS_BACKREST_PORT}
     environment:
       BACKREST_DATA: /data

@@ -9,6 +9,7 @@ services:
       - ${ATHENA_JELLYFIN_PORT}:8096
     labels:
       homepage.service: Jellyfin
+      homepage.icon: jellyfin
       homepage.stats: jellyfin
       traefik-conf.port: ${ATHENA_JELLYFIN_PORT}
     environment:

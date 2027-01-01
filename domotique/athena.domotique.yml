@@ -11,6 +11,7 @@ services:
       - ${ATHENA_FRIGATE_PORT}:5000
     labels:
       homepage.service: Frigate
+      homepage.icon: frigate-light
       traefik-conf.port: ${ATHENA_FRIGATE_PORT}
     environment:
       TZ: ${TIMEZONE}
@@ -79,6 +80,7 @@ services:
       - ${ATHENA_HOME_ASSISTANT_PORT}:8123
     labels:
       homepage.service: Home Assistant
+      homepage.icon: home-assistant
       traefik-conf.port: ${ATHENA_HOME_ASSISTANT_PORT}
     environment:
       TZ: ${TIMEZONE}
