@@ -4,9 +4,11 @@ services:
   go-autosaver:
     container_name: go-autosaver
     restart: unless-stopped
-    image: docker.io/mgarnier11/autosaver:2.0.0@sha256:0b380c9710b94b37da0862f097e567ca289b3673faf633dbfb60013b4214e702
+    image: docker.io/mgarnier11/autosaver:3.1.0@sha256:c4ca07b98e81b20265eade3721d414b162ac232c8edc55f1bd03b673e1324971
     volumes:
-      - docker-data-local:/backups
+      - docker-data-local:/backups/docker-data:ro
+      # Cache de restic (index, arbres) : local, hors sauvegarde, garde après une recréation.
+      - restic-cache:/root/.cache
       - type: volume
         source: docker-data
         volume:
@@ -26,7 +28,7 @@ services:
       NTFY_SERVER: ${NTFY_SERVER}
       NTFY_TOPIC: ${NTFY_TOPIC}
       SSH_PRIVATE_KEY: ${SSH_PRIVATE_KEY}
-      PGP_PUBLIC_KEY: ${PGP_PUBLIC_KEY}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD}
       # Joint directement par Tailscale, pas par Traefik : arrêter Authelia ne doit pas couper l'API.
       ORCHESTRATOR_URL: http://${ZEPHYR_IP}:${ZEPHYR_ORCHESTRATOR_PORT}
 
@@ -52,3 +54,5 @@ volumes:
 
   docker-data:
     external: true
+
+  restic-cache:

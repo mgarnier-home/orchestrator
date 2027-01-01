@@ -15,7 +15,7 @@ services:
     environment:
       REGISTRATION_URL: "${REGISTRATION_URL}"
       GITHUB_TOKEN: "${GITHUB_TOKEN}"
-      RUNNER_IMAGE: "docker.io/mgarnier11/runner:1.1.1"
+      RUNNER_IMAGE: "docker.io/mgarnier11/runner:1.1.2"
       DOCKER_REGISTRY_URL: "${DOCKER_REGISTRY_URL}"
       DOCKER_REGISTRY_USERNAME: "${DOCKER_REGISTRY_USERNAME}"
       DOCKER_REGISTRY_PASSWORD: "${DOCKER_REGISTRY_PASSWORD}"

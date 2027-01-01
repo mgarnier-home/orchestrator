@@ -4,9 +4,14 @@ services:
   go-autosaver:
     container_name: go-autosaver
     restart: unless-stopped
-    image: docker.io/mgarnier11/autosaver:2.0.0@sha256:0b380c9710b94b37da0862f097e567ca289b3673faf633dbfb60013b4214e702
+    image: docker.io/mgarnier11/autosaver:3.1.0@sha256:c4ca07b98e81b20265eade3721d414b162ac232c8edc55f1bd03b673e1324971
+    # Un dossier par source sous /backups : les chemins des snapshots disent d'où viennent les fichiers.
     volumes:
-      - docker-data:/backups
+      - docker-data:/backups/docker-data:ro
+      - immich-originaux:/backups/immich-originaux:ro
+      - s3:/backups/s3:ro
+      # Cache de restic (index, arbres) : local, hors sauvegarde, garde après une recréation.
+      - restic-cache:/root/.cache
       - type: volume
         source: docker-data
         volume:
@@ -26,7 +31,7 @@ services:
       NTFY_SERVER: ${NTFY_SERVER}
       NTFY_TOPIC: ${NTFY_TOPIC}
       SSH_PRIVATE_KEY: ${SSH_PRIVATE_KEY}
-      PGP_PUBLIC_KEY: ${PGP_PUBLIC_KEY}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD}
       # Joint directement par Tailscale, pas par Traefik : arrêter Authelia ne doit pas couper l'API.
       ORCHESTRATOR_URL: http://${ZEPHYR_IP}:${ZEPHYR_ORCHESTRATOR_PORT}
 
@@ -39,10 +44,78 @@ services:
       TZ: CET-1CEST,M3.5.0,M10.5.0/3
     # autosaver n'a pas de planificateur : ce crond appelle /run chaque nuit.
     # 02:30 : après l'export de base natif d'Immich (02:00), qu'arrêter immich interromprait.
-    command: >
-      sh -c 'mkdir -p /var/spool/cron/crontabs
-      && echo "30 2 * * * wget -qO- http://go-autosaver:8080/run" > /var/spool/cron/crontabs/root
-      && exec crond -f'
+    # 05:00 : Backrest n'indexe seul que ses propres sauvegardes ; il indexe ici les snapshots
+    # d'autosaver d'atlas (02:30) et d'athena (04:15).
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /var/spool/cron/crontabs
+        cat > /var/spool/cron/crontabs/root <<'EOF'
+        30 2 * * * wget -qO- http://go-autosaver:8080/run
+        0 5 * * * for r in atlas athena; do wget -qO- --header 'Content-Type: application/json' --post-data "{\"repoId\":\"$$r\",\"task\":\"TASK_INDEX_SNAPSHOTS\"}" http://backrest:9898/v1.Backrest/DoRepoTask; done
+        EOF
+        exec crond -f
+  # Interface web de restic, en consultation seule : aucun plan de sauvegarde, prune et check
+  # désactivés (autosaver reste seul à écrire dans les dépôts). Les dépôts d'atlas et d'athena sont
+  # déclarés dans backup/backrest/config.json, mot de passe lu dans l'environnement.
+  backrest:
+    container_name: backrest
+    restart: unless-stopped
+    image: docker.io/garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d
+    # La clé de la storage box vient de l'environnement : écrite au démarrage, hors des volumes.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        umask 077 && mkdir -p /root/.ssh
+        printf '%b\n' "$$SSH_PRIVATE_KEY" > /root/.ssh/storagebox
+        printf '%s\n' 'Host *' '  IdentityFile /root/.ssh/storagebox' '  UserKnownHostsFile /data/known_hosts' \
+          '  StrictHostKeyChecking accept-new' '  LogLevel ERROR' > /root/.ssh/config
+        exec /sbin/tini -- /docker-entrypoint /backrest
+    volumes:
+      - backrest-data:/data
+      # Même cache qu'autosaver : restic sait le partager entre processus.
+      - restic-cache:/cache
+      - type: volume
+        source: docker-data
+        volume:
+          subpath: backup/backrest
+        target: /config
+    ports:
+      - ${ATLAS_BACKREST_PORT}:9898
+    labels:
+      homepage.service: Backrest
+      traefik-conf.port: ${ATLAS_BACKREST_PORT}
+    environment:
+      BACKREST_DATA: /data
+      BACKREST_CONFIG: /config/config.json
+      XDG_CACHE_HOME: /cache
+      TZ: Europe/Paris
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD}
+      SSH_PRIVATE_KEY: ${SSH_PRIVATE_KEY}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9898"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
 volumes:
   docker-data:
     external: true
+  immich-originaux:
+    driver: local
+    driver_opts:
+      type: none
+      device: /export/media/immich-originaux
+      o: bind
+  # Données de seaweedfs (bucket des secrets), lues sur le disque d'atlas plutôt que par NFS.
+  s3:
+    driver: local
+    driver_opts:
+      type: none
+      device: /export/s3
+      o: bind
+  restic-cache:
+  backrest-data:
